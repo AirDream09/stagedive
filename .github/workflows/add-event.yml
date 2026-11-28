@@ -1,0 +1,32 @@
+name: Event übernehmen
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  add:
+    if: github.event.label.name == 'freigegeben' && contains(github.event.issue.labels.*.name, 'event-einreichung')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: events.json aktualisieren
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: node scripts/add-event.js
+      - name: Committen
+        run: |
+          git config user.name "stagedive-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add events.json
+          git commit -m "Event aus Issue #${{ github.event.issue.number }} hinzugefügt" || echo "nichts zu committen"
+          git push
+      - name: Issue schließen
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh issue close ${{ github.event.issue.number }} --repo ${{ github.repository }} --comment "Übernommen – das Event erscheint in Kürze auf der Seite. Danke!"
