@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stagedive – Festivals & Konzerte</title>
+<meta name="description" content="Festivals und Konzerte in Deutschland: suchen, filtern, merken, in den Kalender eintragen und eigene Events für alle melden.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0B0E17">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0B0E17; --panel:#131826; --panel2:#192033; --ink:#F8FAFC; --muted:#94a3b8; --line:rgba(255,255,255,.1);
+  --lime:#c8ff00; --pink:#ff2e93; --violet:#8B5CF6; --soft:rgba(255,255,255,.06);
+  --accent:var(--lime); --accent-ink:#0B0E17; --ok:#c8ff00;
+  --serif:"Bricolage Grotesque",system-ui,sans-serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;min-height:100dvh}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+option{background:var(--panel);color:#fff}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{background:rgba(11,14,23,.78);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+header.top .wrap{display:flex;align-items:center;gap:10px;height:60px}
+.brand{font:800 22px var(--serif);letter-spacing:-.02em;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.brand span{color:var(--lime)}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--pink);box-shadow:0 0 14px 3px rgba(255,46,147,.7)}
+.btn{border:1px solid var(--line);background:var(--soft);padding:8px 14px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:500;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:rgba(200,255,0,.6)}
+.btn.primary{background:var(--lime);color:var(--accent-ink);border-color:var(--lime);font-weight:700}
+.btn.primary:hover{box-shadow:0 0 22px rgba(200,255,0,.35)}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn[aria-pressed=true]{background:rgba(200,255,0,.14);border-color:var(--lime);color:var(--lime)}
+.hero{position:relative;overflow:clip;padding:46px 0 22px;
+  background:radial-gradient(circle at 15% 20%,rgba(255,46,147,.24) 0,transparent 45%),radial-gradient(circle at 85% 15%,rgba(139,92,246,.25) 0,transparent 45%),radial-gradient(circle at 50% 95%,rgba(200,255,0,.12) 0,transparent 50%),linear-gradient(180deg,#0E1322,#0B0E17)}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.03) 1px,transparent 1px);background-size:36px 36px;pointer-events:none}
+.radar{position:absolute;top:-60px;right:-90px;width:340px;height:340px;border-radius:50%;pointer-events:none;opacity:.6;
+  background:repeating-radial-gradient(circle,transparent 0 38px,rgba(200,255,0,.22) 39px 40px);-webkit-mask-image:radial-gradient(circle,#000 45%,transparent 71%);mask-image:radial-gradient(circle,#000 45%,transparent 71%)}
+.radar:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 280deg,rgba(200,255,0,.35) 360deg);animation:sweep 6s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.radar:after{animation:none}}
+.hero .wrap{position:relative}
+.kick{display:inline-block;font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--lime);border:1px solid rgba(200,255,0,.35);background:rgba(200,255,0,.08);padding:4px 12px;border-radius:999px}
+.hero h1{font:800 clamp(34px,8vw,64px)/1.02 var(--serif);margin:14px 0 10px;letter-spacing:-.025em;text-wrap:balance}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--pink),var(--violet) 55%,var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:#cbd5e1;max-width:56ch}
+.stats{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.stat{background:rgba(19,24,38,.8);border:1px solid var(--line);border-radius:16px;padding:10px 18px;min-width:96px}
+.stat b{display:block;font:800 24px var(--serif)}
+.stat small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tools{display:grid;gap:10px;margin:18px 0 10px}
+.search{width:100%;padding:14px 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.search:focus{border-color:var(--lime);outline:0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.filters label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:grid;gap:4px}
+.filters select,.filters input{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);width:100%;text-transform:none;letter-spacing:0;font-size:14px;color-scheme:dark}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}
+.bar .count{color:var(--muted);font-size:14px}
+.bar .grp{display:flex;gap:6px;flex-wrap:wrap}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:pointer;accent-color:var(--lime)}
+.meta{color:var(--muted);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:#cbd5e1}
+.tag.fest{border-color:var(--lime);color:var(--lime);background:rgba(200,255,0,.08)}
+.tag.src{border-style:dashed}
+.acts{display:flex;gap:6px}
+.empty{padding:50px 0;color:var(--muted);text-align:center}
+.cal{border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden}
+.calhead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font:700 18px var(--serif)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr)}
+.calgrid>div{min-height:84px;padding:4px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;overflow:hidden}
+.calgrid>div:nth-child(7n){border-right:0}
+.calgrid .dow{min-height:0;text-align:center;color:var(--muted);background:var(--soft);font-weight:600}
+.calgrid .off{background:rgba(0,0,0,.25)}
+.calgrid .today{outline:2px solid var(--lime);outline-offset:-2px}
+.calgrid .ev{display:block;width:100%;text-align:left;border:0;background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border-radius:4px;padding:1px 5px;margin-top:2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+dialog{border:1px solid var(--line);border-radius:24px;background:var(--panel);color:var(--ink);padding:0;width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(5,7,12,.75);backdrop-filter:blur(4px)}
+.dlg{padding:22px;display:grid;gap:12px;position:relative}
+.dlg h2{margin:0;font:800 26px/1.15 var(--serif);letter-spacing:-.02em;padding-right:36px}
+.dlg .x{position:absolute;right:14px;top:14px}
+.dl{display:grid;grid-template-columns:90px 1fr;gap:6px 12px;margin:0;font-size:15px}
+.dl dt{color:var(--muted)}.dl dd{margin:0}
+.dl a,.dlg p a{color:var(--lime)}
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+.form input,.form select,.form textarea{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;color-scheme:dark}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--lime);outline:0}
+.hp{position:absolute!important;left:-9999px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:13px;color:#cbd5e1;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.4);padding:10px 12px;border-radius:12px;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--lime);color:var(--accent-ink);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:50;max-width:92vw}
+footer{margin:44px 0 30px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:560px){
+  .row{grid-template-columns:60px 1fr;padding:14px}
+  .row .acts{grid-column:2}
+  .calgrid>div{min-height:60px}
+  .calgrid .ev{font-size:0;height:6px;padding:0}
+  .two{grid-template-columns:1fr}
+  .radar{right:-150px}
+}
+
+ul.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:.18s}
+.card:hover{transform:translateY(-3px);border-color:rgba(200,255,0,.45);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.art{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--c1),var(--c2));overflow:hidden;cursor:pointer;display:grid;place-items:center}
+.art .ph{font:800 64px var(--serif);color:rgba(255,255,255,.28);letter-spacing:-.04em}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.art img.loaded{opacity:1}
+.art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 40%,rgba(11,14,23,.85))}
+.dbadge{position:absolute;left:12px;top:12px;z-index:2;background:rgba(11,14,23,.82);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:5px 10px;text-align:center;line-height:1.05;font-family:var(--serif)}
+.dbadge b{display:block;font-size:20px;font-weight:800}
+.dbadge small{font:700 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--pink)}
+.fav{position:absolute;right:10px;top:10px;z-index:2;font-size:18px;line-height:1;padding:9px 12px;background:rgba(11,14,23,.82);backdrop-filter:blur(8px)}
+.fav[aria-pressed=true]{color:var(--pink);border-color:var(--pink)}
+.cbody{padding:14px 16px 16px;display:grid;gap:2px}
+.cbody h3{margin:0;font:700 19px/1.2 var(--serif);letter-spacing:-.01em}
+.cbody h3 button{all:unset;cursor:pointer}
+.cbody h3 button:hover{color:var(--lime)}
+.card .tags{margin-top:8px}
+.sbox{position:relative}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden;max-height:70vh;overflow-y:auto}
+.sugg h4{margin:0;padding:8px 14px;font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:rgba(0,0,0,.25)}
+.sg{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:9px 14px;cursor:pointer}
+.sg:hover,.sg.on{background:rgba(200,255,0,.09)}
+.sg .th{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));flex:none;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:14px;position:relative}
+.sg .th.sq{border-radius:10px}
+.sg .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sg .tx{min-width:0}.sg .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg .tx small{color:var(--muted);font-size:12px}
+.sg .go{margin-left:auto;color:var(--lime);font-size:12px;font-weight:600;flex:none}
+.chips{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;margin:6px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{all:unset;cursor:pointer;display:grid;gap:6px;justify-items:center;width:78px;flex:none;text-align:center;font-size:12px}
+.chip .th{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));display:grid;place-items:center;font:800 22px var(--serif);position:relative;overflow:hidden;border:2px solid var(--line);transition:.15s}
+.chip:hover .th,.chip.on .th{border-color:var(--lime);box-shadow:0 0 18px rgba(200,255,0,.35)}
+.chip .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chip span.n{display:block;max-width:78px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbd5e1}
+.himg{position:relative;aspect-ratio:16/8;margin:-22px -22px 0;background:linear-gradient(135deg,var(--c1),var(--c2));overflow:hidden}
+.himg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.himg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,var(--panel))}
+.acts-l{display:flex;flex-wrap:wrap;gap:8px}
+.actc{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--soft);font-size:13px}
+.actc .th{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));position:relative;overflow:hidden;display:grid;place-items:center;font-size:12px;font-weight:700}
+.actc .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nores{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;text-align:center;display:grid;gap:12px;justify-items:center}
+.nores h3{margin:0;font:700 22px var(--serif)}
+@media (max-width:560px){ul.list{grid-template-columns:1fr}}
+
+.hdr-x{display:inline-flex}
+.tabbar{display:none}
+.tkhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 14px}
+.tkhead h2{margin:0;font:800 28px var(--serif);letter-spacing:-.02em}
+.tklist{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.tk{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.tk:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--lime),var(--violet))}
+.tk .top{padding:16px 16px 12px 20px;display:grid;gap:6px}
+.tk h3{margin:0;font:700 20px/1.2 var(--serif)}
+.tk h3 button{all:unset;cursor:pointer}.tk h3 button:hover{color:var(--lime)}
+.cd{align-self:start;font:700 12px var(--sans);padding:3px 10px;border-radius:999px;background:rgba(200,255,0,.12);color:var(--lime);border:1px solid rgba(200,255,0,.4);white-space:nowrap}
+.cd.past{background:var(--soft);color:var(--muted);border-color:var(--line)}
+.tk .row1{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.tk .perf{border-top:2px dashed var(--line);margin:0 -1px;position:relative}
+.tk .perf:before,.tk .perf:after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.tk .perf:before{left:-9px}.tk .perf:after{right:-9px}
+.tk .bot{padding:12px 16px 14px 20px;display:grid;gap:10px}
+.leg{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;font-size:14px}
+.leg .ic{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.5)}
+.leg.back .ic{background:rgba(255,46,147,.15);border-color:rgba(255,46,147,.5)}
+.leg b{font-weight:600}.leg small{color:var(--muted);font-size:12.5px}
+.filebtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:6px 10px;font-size:13px;cursor:pointer}
+.filebtn:hover{border-color:var(--lime)}
+.tkbox{border:1px solid rgba(200,255,0,.3);background:rgba(200,255,0,.05);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.tkbox h4{margin:0;font:700 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+fieldset.fs{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;display:grid;gap:10px;margin:0;min-width:0}
+fieldset.fs legend{padding:0 6px;font-weight:600;font-size:13px;color:var(--lime)}
+#fileDlg{width:min(900px,calc(100vw - 16px))}
+#fileDlg .fv{padding:12px;display:grid;gap:10px;justify-items:center;background:#fff}
+#fileDlg img{max-width:100%;max-height:78vh;object-fit:contain}
+#fileDlg iframe{width:100%;height:78vh;border:0;background:#fff}
+.fhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:8px}
+@media (max-width:768px){
+  .hdr-x{display:none}
+  body{padding-bottom:76px}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;background:rgba(19,24,38,.92);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:6px}
+  .tabbar button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:600;color:var(--muted);border-radius:16px}
+  .tabbar button svg{width:22px;height:22px}
+  .tabbar button.on{color:var(--lime);background:rgba(200,255,0,.1)}
+  .tklist{grid-template-columns:1fr}
+  .toast{bottom:92px}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><i></i><b>Stage<span>dive</span></b></a>
+  <button class="btn hdr-x" id="tabTickets">🎫 Tickets <span id="tkCount">0</span></button>
+  <button class="btn hdr-x" id="favToggle" aria-pressed="false">♥ Mein Line-up <span id="favCount">0</span></button>
+  <button class="btn primary hdr-x" id="addBtn">+ Event eintragen</button>
+</div></header>
+
+<section class="hero evpane" id="heroS"><div class="radar"></div><div class="wrap">
+  <span class="kick">Deutschland · Bayern · DACH</span>
+  <h1>Alle Festivals &amp; Konzerte – <em>ab auf die Bühne.</em></h1>
+  <p>Suchen, filtern, merken, in den Kalender eintragen – und eigene Events eintragen, die alle sehen. Ohne Account.</p>
+  <div class="stats"><div class="stat"><b id="stAll">0</b><small>Events</small></div><div class="stat"><b id="stBy">0</b><small>in Bayern</small></div><div class="stat"><b id="stFav">0</b><small>Gemerkt</small></div></div>
+</div></section>
+<main class="wrap">
+
+  <div class="tools evpane">
+    <div class="sbox"><input class="search" id="q" type="search" placeholder="Künstler, Festival, Stadt oder Location suchen …" aria-label="Suche" autocomplete="off"><div class="sugg" id="sugg" hidden></div></div>
+    <div class="chips" id="chips" aria-label="Beliebte Artists"></div>
+    <div class="filters">
+      <label>Art<select id="fType"><option value="">Alle</option><option>Festival</option><option>Konzert</option></select></label>
+      <label>Genre<select id="fGenre"><option value="">Alle</option></select></label>
+      <label>Bundesland<select id="fState"><option value="">Alle</option></select></label>
+      <label>Stadt<select id="fCity"><option value="">Alle</option></select></label>
+      <label>Von<input type="date" id="fFrom"></label>
+      <label>Bis<input type="date" id="fTo"></label>
+    </div>
+  </div>
+
+  <div class="bar evpane">
+    <span class="count" id="count"></span>
+    <div class="grp">
+      <label class="chk"><input type="checkbox" id="fUpcoming" checked> nur kommende</label>
+      <select id="sort" class="btn" aria-label="Sortierung"><option value="date">Nach Datum</option><option value="title">Nach Name</option><option value="city">Nach Stadt</option></select>
+      <button class="btn" id="viewList" aria-pressed="true">Liste</button>
+      <button class="btn" id="viewCal" aria-pressed="false">Kalender</button>
+      <button class="btn" id="resetBtn">Zurücksetzen</button>
+      <button class="btn" id="shareBtn">Link teilen</button>
+      <button class="btn" id="icsAllBtn">Ergebnisse als .ics</button>
+      <button class="btn" id="liveBtn" title="Zusätzliche Termine aus Ticketmaster laden">+ Ticketmaster</button>
+    </div>
+  </div>
+
+  <div id="view" class="evpane"></div>
+  <div id="tickets" hidden></div>
+  <footer>
+    Angaben ohne Gewähr. Merkliste und Entwürfe liegen nur in deinem Browser. 
+    <span id="repoLink"></span>
+  </footer>
+</main>
+
+<nav class="tabbar" aria-label="Navigation">
+  <button data-tab="events" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>Events</button>
+  <button data-tab="tickets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z" transform="translate(0 -1)"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>Tickets</button>
+  <button data-tab="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/></svg>Line-up</button>
+  <button data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Eintragen</button>
+</nav>
+
+<dialog id="detail"></dialog>
+
+<dialog id="fileDlg"><div class="fhead"><b id="fileName"></b><span class="acts-l"><a class="btn small" id="fileOpen" target="_blank" rel="noopener">In neuem Tab</a><button class="btn small" data-fileclose>Schließen</button></span></div><div class="fv" id="fileBody"></div></dialog>
+
+<dialog id="tkDlg">
+  <form class="dlg form" id="tkForm" method="dialog">
+    <h2 id="tkTitle">Ticket & Anreise</h2>
+    <p class="note">Tickets und Reisedaten bleiben privat in diesem Browser und werden nicht hochgeladen. Dateien (PDF/Bild mit QR-Code) liegen nur auf diesem Gerät.</p>
+    <label>Zu welchem Event?<select name="eventId" id="tkEvent"></select></label>
+    <label>Name *<input name="title" required maxlength="120"></label>
+    <div class="two"><label>Datum *<input type="date" name="isoDate" required></label><label>Einlass / Beginn<input name="doors" placeholder="z. B. Einlass 18:00, Start 20:00" maxlength="60"></label></div>
+    <div class="two"><label>Ort / Stadt<input name="city" maxlength="60"></label><label>Location<input name="venue" maxlength="120"></label></div>
+    <div class="two"><label>Ticket-Art<input name="type" placeholder="Stehplatz, 3-Tages-Pass, VIP …" maxlength="60"></label><label>Name auf dem Ticket<input name="holder" maxlength="80"></label></div>
+    <div class="two"><label>Platz / Block<input name="seat" maxlength="60"></label><label>Bestellnummer<input name="orderNo" maxlength="60"></label></div>
+    <label>Preis<input name="price" placeholder="z. B. 89,50 €" maxlength="40"></label>
+    <label>Ticket-Dateien (PDF, Bild, Screenshot vom QR-Code)<input type="file" name="files" accept="image/*,application/pdf" multiple></label>
+    <div id="tkOldFiles" class="acts-l"></div>
+    <fieldset class="fs"><legend>🚆 Hinfahrt</legend>
+      <div class="two"><label>Abfahrt<input type="datetime-local" name="outDep"></label><label>Ankunft<input type="datetime-local" name="outArr"></label></div>
+      <div class="two"><label>Von<input name="outFrom" placeholder="z. B. München Hbf" maxlength="100"></label><label>Nach<input name="outTo" placeholder="z. B. Gelände / Bahnhof" maxlength="100"></label></div>
+      <div class="two"><label>Verkehrsmittel<select name="outMode"><option>Bahn</option><option>Auto</option><option>Fernbus</option><option>Flug</option><option>Shuttle</option><option>Zu Fuß / Rad</option></select></label><label>Buchung / Zug / Sitz<input name="outRef" maxlength="80"></label></div>
+    </fieldset>
+    <fieldset class="fs"><legend>🏠 Rückfahrt</legend>
+      <div class="two"><label>Abfahrt<input type="datetime-local" name="backDep"></label><label>Ankunft<input type="datetime-local" name="backArr"></label></div>
+      <div class="two"><label>Von<input name="backFrom" maxlength="100"></label><label>Nach<input name="backTo" maxlength="100"></label></div>
+      <div class="two"><label>Verkehrsmittel<select name="backMode"><option>Bahn</option><option>Auto</option><option>Fernbus</option><option>Flug</option><option>Shuttle</option><option>Zu Fuß / Rad</option></select></label><label>Buchung / Zug / Sitz<input name="backRef" maxlength="80"></label></div>
+    </fieldset>
+    <label>Notizen<textarea name="note" rows="2" maxlength="600" placeholder="Unterkunft, Treffpunkt, Mitfahrer …"></textarea></label>
+    <div class="acts-l" style="justify-content:flex-end"><button type="button" class="btn" id="tkCancel">Abbrechen</button><button type="submit" class="btn primary">Speichern</button></div>
+  </form>
+</dialog>
+
+<dialog id="addDlg">
+  <form class="dlg form" id="addForm" method="dialog">
+    <h2>Event eintragen</h2>
+    <p class="note" id="addNote">Kein Account nötig. Dein Event wird kurz geprüft und ist danach für alle sichtbar.</p>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label>Name *<input name="title" required maxlength="120"></label>
+    <div class="two">
+      <label>Art *<select name="category"><option>Festival</option><option>Konzert</option></select></label>
+      <label>Genre<select name="genre" id="addGenre"></select></label>
+    </div>
+    <div class="two">
+      <label>Beginn *<input type="date" name="isoStart" required></label>
+      <label>Ende (optional)<input type="date" name="isoEnd"></label>
+    </div>
+    <div class="two">
+      <label>Stadt *<input name="city" required maxlength="60"></label>
+      <label>Bundesland *<select name="state" id="addState" required></select></label>
+    </div>
+    <label>Location / Veranstaltungsort *<input name="location" required maxlength="120"></label>
+    <label>Line-up (kommagetrennt)<input name="lineup" maxlength="400"></label>
+    <div class="two">
+      <label>Preis<input name="price" placeholder="z. B. ab 49 €" maxlength="60"></label>
+      <label>Ticket- oder Info-Link<input type="url" name="ticketUrl" placeholder="https://…"></label>
+    </div>
+    <label>Bild-Link (optional, https)<input type="url" name="image" placeholder="https://…/plakat.jpg"></label>
+    <label>Beschreibung<textarea name="description" rows="3" maxlength="800"></textarea></label>
+    <div class="acts" style="justify-content:flex-end">
+      <button type="button" class="btn" id="addCancel">Abbrechen</button>
+      <button type="button" class="btn" id="addLocal">Nur lokal speichern</button>
+      <button type="submit" class="btn primary">Event eintragen</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ===== Konfiguration ===== */
+// Hier DEIN Repository eintragen, z. B. "meinname/stagedive"
+const GITHUB_REPO = "DEIN-NAME/stagedive";
+// Gemeinsame Events OHNE GitHub-Account: kostenloses Supabase-Projekt (siehe README, Datei supabase.sql)
+const SUPABASE_URL = "";   // z. B. "https://abcdxyz.supabase.co"
+const SUPABASE_KEY = "";   // der öffentliche "anon"-Key (darf im Code stehen)
+const EVENTS_URL  = "events.json";
+const TM_KEY = ['k8vZ917','G7V0','ZKL','e71'].join('');
+const LS_FAV = 'lr_favs', LS_LOCAL = 'lr_local';
+
+const STATES = ["Baden-Württemberg","Bayern","Berlin / Brandenburg","Bremen","Hamburg","Hessen","Mecklenburg-Vorpommern","Niedersachsen","Nordrhein-Westfalen","Rheinland-Pfalz","Saarland","Sachsen","Sachsen-Anhalt","Schleswig-Holstein","Thüringen","Österreich","Schweiz"];
+const GENRES = ["Rock","Metal","Hip-Hop / Rap","Electro","Indie / Pop","Mittelalter","Folk","Jazz","Schlager","Sonstiges"];
+const MON = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const S = { events: [], live: [], favs: new Set(load(LS_FAV, [])), onlyFavs: false, view: 'list', calMonth: null };
+
+/* ===== Daten ===== */
+const pad = n => String(n).padStart(2,'0');
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const fmt = iso => iso ? iso.split('-').reverse().join('.') : '';
+function dateRange(e){ return e.isoEnd && e.isoEnd !== e.isoStart ? `${fmt(e.isoStart)} – ${fmt(e.isoEnd)}` : fmt(e.isoStart); }
+function norm(e, source){
+  return { ...e, id: e.id || ('x-' + Math.random().toString(36).slice(2)), isoEnd: e.isoEnd || e.isoStart,
+    genres: e.genres || (e.genre ? [e.genre] : []), lineup: e.lineup || [], source: e.source || source };
+}
+function all(){ return [...S.local, ...S.shared, ...S.events, ...S.live]; }
+S.local = load(LS_LOCAL, []).map(e => norm(e, 'lokal'));
+
+async function loadEvents(){
+  try {
+    const r = await fetch(EVENTS_URL, { cache: 'no-cache' });
+    if (!r.ok) throw 0;
+    S.events = (await r.json()).map(e => norm(e, 'community'));
+  } catch { toast('events.json konnte nicht geladen werden (bei file:// über einen Webserver öffnen)'); }
+  S.shared = await loadShared();
+  fillFilters(); readHash(); render(); renderChips();
+}
+
+/* Community-Events aus Supabase (freigegebene Einträge) */
+const SB = () => SUPABASE_URL && SUPABASE_KEY;
+const sbHeaders = () => ({ apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' });
+async function loadShared(){
+  if (!SB()) return [];
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/submissions?approved=eq.true&select=id,data&order=created_at.desc&limit=500`, { headers: sbHeaders() });
+    if (!r.ok) throw 0;
+    return (await r.json()).map(x => norm({ ...x.data, id: 'sb-' + x.id }, 'community'));
+  } catch { toast('Community-Events konnten nicht geladen werden'); return []; }
+}
+S.shared = [];
+
+
+/* ===== Bilder (Deezer-Künstlerfotos, Ticketmaster, eigene Links) ===== */
+const IMG_KEY = 'sd_artist_imgs', IMG_TTL = 7*24*3600*1000;
+const imgCache = load(IMG_KEY, {}); const pending = new Map(); const queue = []; let running = false, cbn = 0;
+const nn = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
+function cleanName(raw){
+  const n = String(raw||'').replace(/\s*[\(\[].*$/,'').trim();
+  if (n.length<2 || /^(support|special guests?|line-?up folgt|tba|u\.\s?a\.|und viele mehr)$/i.test(n)) return '';
+  if (/wechselnde|live-acts|silvesterparty|zelte|bühnen|areas|diverse|kultur/i.test(n)) return '';
+  return n;
+}
+function candidates(e){
+  const n = e.lineup.slice(0,6); if (e.category==='Konzert') n.push(String(e.title).split(/\s[–—\-|:]\s/)[0]);
+  return [...new Set(n.map(cleanName).filter(Boolean))];
+}
+function jsonp(url, ms=8000){
+  return new Promise(res => {
+    const cb = 'sdcb' + Date.now() + '_' + (cbn++), s = document.createElement('script');
+    const done = v => { clearTimeout(t); s.remove(); window[cb] = () => { delete window[cb]; }; res(v); };
+    const t = setTimeout(() => done(undefined), ms);
+    window[cb] = r => done(r); s.onerror = () => done(undefined);
+    s.src = url + (url.includes('?')?'&':'?') + 'output=jsonp&callback=' + cb; document.body.append(s);
+  });
+}
+const cachedArtist = n => { const h = imgCache[nn(n)]; return (!h || Date.now()-h.t > IMG_TTL) ? undefined : h.img; };
+async function runQueue(){
+  if (running) return; running = true;
+  while (queue.length){
+    const job = queue.shift();
+    jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(job.name)}&limit=10`).then(r => {
+      let img;
+      if (r && Array.isArray(r.data)){
+        const w = nn(job.name), b = r.data.filter(a => nn(a.name)===w && a.picture_big && !a.picture_big.includes('/artist//')).sort((a,b)=>(b.nb_fan||0)-(a.nb_fan||0))[0];
+        img = b ? { s:b.picture_medium, l:b.picture_xl||b.picture_big } : null;
+      }
+      if (img !== undefined){ imgCache[nn(job.name)] = { img, t:Date.now() }; save(IMG_KEY, imgCache); }
+      pending.delete(nn(job.name)); job.resolve(img || null);
+    });
+    await new Promise(r => setTimeout(r, 130));
+  }
+  running = false;
+}
+function getArtist(name){
+  const c = cachedArtist(name); if (c !== undefined) return Promise.resolve(c);
+  const k = nn(name);
+  if (!pending.has(k)) pending.set(k, new Promise(resolve => { queue.push({ name, resolve }); runQueue(); }));
+  return pending.get(k);
+}
+async function eventImage(e){
+  if (/^https:\/\//i.test(e.image||'')) return e.image;
+  for (const n of candidates(e)){ const h = await getArtist(n); if (h) return h.l; }
+  return null;
+}
+const hue = s => { let x = 0; for (const c of String(s)) x = (x*31 + c.charCodeAt(0)) % 360; return x; };
+const grad = s => { const a = hue(s); return `--c1:hsl(${a} 55% 28%);--c2:hsl(${(a+50)%360} 60% 18%)`; };
+const initials = s => String(s).replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function imgTag(url, cls=''){ return /^https:\/\//i.test(url||'') ? `<img src="${esc(url)}" alt="" loading="lazy" class="${cls}" onload="this.classList.add('loaded')" onerror="this.remove()">` : ''; }
+let io;
+function hydrate(){
+  if (io) io.disconnect();
+  const fill = async el => {
+    const e = all().find(x => x.id === el.dataset.img); if (!e) return;
+    const u = await eventImage(e);
+    if (u && el.isConnected && !el.querySelector('img')) el.insertAdjacentHTML('afterbegin', imgTag(u));
+  };
+  const els = [...document.querySelectorAll('[data-img]')];
+  if (!('IntersectionObserver' in window)) return els.forEach(fill);
+  io = new IntersectionObserver((en, ob) => en.forEach(x => { if (x.isIntersecting){ ob.unobserve(x.target); fill(x.target); } }), { rootMargin:'400px' });
+  els.forEach(el => io.observe(el));
+}
+async function fillArtistThumbs(root){
+  root.querySelectorAll('[data-artist]').forEach(async el => {
+    const h = await getArtist(el.dataset.artist);
+    if (h && el.isConnected && !el.querySelector('img')) el.insertAdjacentHTML('afterbegin', imgTag(h.s));
+  });
+}
+
+/* ===== Artist-Chips ===== */
+function renderChips(){
+  const cnt = new Map();
+  all().forEach(e => e.lineup.map(cleanName).filter(Boolean).forEach(n => cnt.set(n, (cnt.get(n)||0)+1)));
+  const names = [...cnt.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,14).map(x=>x[0]);
+  const cur = $('q').value.trim().toLowerCase();
+  $('chips').innerHTML = names.map(n => `<button class="chip ${cur===n.toLowerCase()?'on':''}" data-pick="${esc(n)}"><span class="th" style="${grad(n)}" data-artist="${esc(n)}">${esc(initials(n))}</span><span class="n">${esc(n)}</span></button>`).join('');
+  fillArtistThumbs($('chips'));
+}
+
+/* ===== Such-Vorschläge ===== */
+let sgTimer, sgSeq = 0, sgIdx = -1;
+function sgItem(type, val, th, title, sub, go, thCls=''){
+  return `<button class="sg" data-sg="${type}" data-val="${esc(val)}"><span class="th ${thCls}" style="${grad(title)}" ${th.attrs||''}>${th.html||esc(initials(title))}</span><span class="tx"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="go">${go}</span></button>`;
+}
+function showSuggestions(){
+  const q = $('q').value.trim(), ql = q.toLowerCase(), box = $('sugg');
+  if (q.length < 2){ box.hidden = true; return; }
+  const evs = all().filter(e => `${e.title} ${e.lineup.join(' ')} ${e.location}`.toLowerCase().includes(ql)).slice(0,4);
+  const cities = [...new Set(all().map(e=>e.city).filter(c => c && c.toLowerCase().includes(ql)))].slice(0,3);
+  const render = (artists) => {
+    let out = '';
+    if (evs.length) out += '<h4>Events im Radar</h4>' + evs.map(e => sgItem('event', e.id, { attrs:`data-img="${esc(e.id)}"` }, e.title, `${dateRange(e)} · ${e.city}`, 'Öffnen', 'sq')).join('');
+    if (cities.length) out += '<h4>Städte</h4>' + cities.map(c => sgItem('q', c, { html:'📍' }, c, `${all().filter(e=>e.city===c).length} Events`, 'Filtern')).join('');
+    if (artists && artists.length) out += '<h4>Artists</h4>' + artists.map(a => sgItem('q', a.name, { attrs:'', html: imgTag(a.picture_small) + esc(initials(a.name)) }, a.name, `${Number(a.nb_fan||0).toLocaleString('de-DE')} Fans`, 'Suchen →')).join('');
+    out += `<h4>Nichts dabei?</h4><button class="sg" data-sg="live" data-val="${esc(q)}"><span class="th">🔎</span><span class="tx"><b>Live-Termine für „${esc(q)}“ suchen</b><small>Ticketmaster durchsuchen</small></span><span class="go">Los →</span></button>`;
+    box.innerHTML = out; box.hidden = false; sgIdx = -1;
+    box.querySelectorAll('.sg [data-img]').forEach(async el => { const e = all().find(x=>x.id===el.dataset.img); const u = e && await eventImage(e); if (u && el.isConnected) el.insertAdjacentHTML('afterbegin', imgTag(u)); });
+  };
+  render(null);
+  clearTimeout(sgTimer); const my = ++sgSeq;
+  sgTimer = setTimeout(async () => {
+    const r = await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=4`);
+    if (my !== sgSeq || $('q').value.trim() !== q) return;
+    if (r && Array.isArray(r.data) && r.data.length) render(r.data.slice(0,4));
+  }, 250);
+}
+function pickSuggestion(btn){
+  const t = btn.dataset.sg, v = btn.dataset.val; $('sugg').hidden = true;
+  if (t === 'event') return openDetail(v);
+  if (t === 'live'){ loadLive(); return; }
+  $('q').value = v; S.calMonth = null; render(); renderChips();
+}
+
+/* ===== Filter ===== */
+function fillFilters(){
+  const ev = all();
+  const opts = (el, vals) => { const cur = el.value; el.innerHTML = '<option value="">Alle</option>' + vals.map(v=>`<option>${esc(v)}</option>`).join(''); el.value = cur; };
+  opts($('fGenre'), [...new Set(ev.flatMap(e=>e.genres))].sort());
+  opts($('fState'), [...new Set(ev.map(e=>e.state).filter(Boolean))].sort());
+  opts($('fCity'),  [...new Set(ev.map(e=>e.city).filter(Boolean))].sort());
+}
+function filtered(){
+  const q = $('q').value.trim().toLowerCase();
+  const f = { t:$('fType').value, g:$('fGenre').value, s:$('fState').value, c:$('fCity').value, from:$('fFrom').value, to:$('fTo').value };
+  const up = $('fUpcoming').checked && !f.from, today = todayISO();
+  let r = all().filter(e => {
+    if (S.onlyFavs && !S.favs.has(e.id)) return false;
+    if (f.t && e.category !== f.t) return false;
+    if (f.g && !e.genres.includes(f.g)) return false;
+    if (f.s && e.state !== f.s) return false;
+    if (f.c && e.city !== f.c) return false;
+    if (up && e.isoEnd < today) return false;
+    if (f.from && e.isoEnd < f.from) return false;
+    if (f.to && e.isoStart > f.to) return false;
+    if (q && !(`${e.title} ${e.city} ${e.location} ${e.lineup.join(' ')} ${e.genres.join(' ')}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const s = $('sort').value;
+  r.sort((a,b) => s==='title' ? a.title.localeCompare(b.title,'de') : s==='city' ? (a.city||'').localeCompare(b.city||'','de') : a.isoStart.localeCompare(b.isoStart));
+  return r;
+}
+
+/* ===== Rendering ===== */
+function render(){
+  const r = filtered();
+  $('count').textContent = `${r.length} ${r.length===1?'Event':'Events'}` + (S.onlyFavs ? ' in deiner Merkliste' : '');
+  $('tkCount').textContent = S.tickets.length; $('favCount').textContent = S.favs.size; $('stFav').textContent = S.favs.size; $('stAll').textContent = all().length; $('stBy').textContent = all().filter(e=>e.state==='Bayern').length;
+  $('favToggle').setAttribute('aria-pressed', S.onlyFavs);
+  $('viewList').setAttribute('aria-pressed', S.view==='list');
+  $('viewCal').setAttribute('aria-pressed', S.view==='cal');
+  $('view').innerHTML = S.view === 'list' ? listHTML(r) : calHTML(r); hydrate();
+  writeHash();
+}
+function listHTML(r){
+  if (!r.length){
+    const q = $('q').value.trim();
+    if (!q) return '<p class="empty">Nichts gefunden. Filter lockern oder ein Event eintragen.</p>';
+    return `<div class="nores"><h3>Keine Treffer für „${esc(q)}“</h3><p class="meta" style="margin:0">Vielleicht gibt es Termine bei den Ticketanbietern.</p>
+      <div class="acts-l" style="justify-content:center"><button class="btn primary" data-live="1">Live-Termine laden</button>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.eventim.de/search/?searchterm=${encodeURIComponent(q)}">Eventim</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.ticketmaster.de/search?q=${encodeURIComponent(q)}">Ticketmaster</a>
+      <button class="btn" data-addq="1">Event eintragen</button></div></div>`;
+  }
+  return '<ul class="list">' + r.map(e => {
+    const d = new Date(e.isoStart + 'T12:00:00'), fav = S.favs.has(e.id);
+    return `<li class="card">
+      <div class="art" style="${grad(e.title)}" data-img="${esc(e.id)}" data-open="${esc(e.id)}">${/^https:\/\//i.test(e.image||'')?imgTag(e.image):''}<span class="ph">${esc(initials(e.title))}</span>
+        <span class="dbadge"><b>${pad(d.getDate())}</b><small>${MON[d.getMonth()].slice(0,3)} ${String(d.getFullYear()).slice(2)}</small></span></div>
+      <button class="btn fav" data-fav="${esc(e.id)}" aria-pressed="${fav}" aria-label="Merken" title="Merken">${fav?'♥':'♡'}</button>
+      <div class="cbody">
+        <h3><button data-open="${esc(e.id)}">${esc(e.title)}</button></h3>
+        <div class="meta">${esc(dateRange(e))}</div>
+        <div class="meta">${esc(e.city)}${e.location? ' · ' + esc(e.location.split('(')[0].trim()) : ''}</div>
+        <div class="tags"><span class="tag ${e.category==='Festival'?'fest':''}">${esc(e.category)}</span>
+          ${e.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}
+          ${ticketsFor(e.id).length?'<span class="tag fest">🎫 Ticket</span>':''}${e.source==='lokal'?'<span class="tag src">nur lokal</span>':''}${e.source==='ticketmaster'?'<span class="tag src">Ticketmaster</span>':''}</div>
+      </div></li>`; }).join('') + '</ul>';
+}
+function calHTML(r){
+  if (!S.calMonth) { const d = r[0] ? new Date(r[0].isoStart+'T12:00:00') : new Date(); S.calMonth = [d.getFullYear(), d.getMonth()]; }
+  const [y,m] = S.calMonth, first = new Date(y,m,1), lead = (first.getDay()+6)%7, days = new Date(y,m+1,0).getDate(), today = todayISO();
+  let cells = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for (let i=0;i<lead;i++) cells += '<div class="off"></div>';
+  for (let d=1; d<=days; d++){
+    const iso = `${y}-${pad(m+1)}-${pad(d)}`;
+    const evs = r.filter(e => e.isoStart <= iso && e.isoEnd >= iso);
+    cells += `<div class="${iso===today?'today':''}">${d}${evs.slice(0,3).map(e=>`<button class="ev" data-open="${esc(e.id)}">${esc(e.title)}</button>`).join('')}${evs.length>3?`<span class="meta">+${evs.length-3}</span>`:''}</div>`;
+  }
+  return `<div class="cal"><div class="calhead"><button class="btn small" data-cal="-1">‹</button><span>${MON[m]} ${y}</span><button class="btn small" data-cal="1">›</button></div><div class="calgrid">${cells}</div></div>`;
+}
+
+/* ===== Detail ===== */
+function openDetail(id){
+  const e = all().find(x=>x.id===id); if(!e) return;
+  const fav = S.favs.has(id), url = safeUrl(e.ticketUrl);
+  const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([e.location,e.city].filter(Boolean).join(', '));
+  const acts = e.lineup.map(cleanName).filter(Boolean);
+  $('detail').innerHTML = `<div class="dlg">
+    <div class="himg" style="${grad(e.title)}" data-img="${esc(e.id)}"></div>
+    <button class="btn small x" data-close aria-label="Schließen">✕</button>
+    <div class="tags"><span class="tag ${e.category==='Festival'?'fest':''}">${esc(e.category)}</span>${e.genres.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>
+    <h2>${esc(e.title)}</h2>
+    <dl class="dl">
+      <dt>Datum</dt><dd>${esc(e.dateDisplay || dateRange(e))}</dd>
+      <dt>Ort</dt><dd>${esc(e.city)}${e.state?' ('+esc(e.state)+')':''}<br>${esc(e.location)} · <a href="${maps}" target="_blank" rel="noopener">Karte</a></dd>
+      <dt>Preis</dt><dd>${esc(e.price || 'unbekannt')}</dd>
+      ${e.travelInfo?`<dt>Anreise</dt><dd>${esc(e.travelInfo)}</dd>`:''}
+    </dl>
+    ${ticketBoxHTML(e)}
+    ${acts.length?`<div class="acts-l">${acts.map(n=>`<button class="actc" data-pick="${esc(n)}" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--soft);font-size:13px"><span class="th" style="${grad(n)};width:28px;height:28px;border-radius:50%;position:relative;overflow:hidden;display:grid;place-items:center;font-size:12px;font-weight:700" data-artist="${esc(n)}">${esc(initials(n))}</span>${esc(n)}</button>`).join('')}</div>`:''}
+    ${e.description?`<p style="margin:0">${esc(e.description)}</p>`:''}
+    <div class="acts-l">
+      ${url?`<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Tickets / Info</a>`:''}
+      <button class="btn" data-fav="${esc(id)}" aria-pressed="${fav}">${fav?'♥ Gemerkt':'♡ Merken'}</button>
+      <button class="btn" data-ics="${esc(id)}">Im Kalender speichern</button>
+      <button class="btn" data-share="${esc(id)}">Teilen</button>
+    </div></div>`;
+  $('detail').showModal();
+  hydrate(); fillArtistThumbs($('detail'));
+  history.replaceState(null,'','#e=' + encodeURIComponent(id));
+}
+
+/* ===== Favoriten, ICS, Teilen ===== */
+function toggleFav(id){ S.favs.has(id) ? S.favs.delete(id) : S.favs.add(id); save(LS_FAV,[...S.favs]); render(); if($('detail').open) openDetail(id); }
+function icsText(list){
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stagedive//DE','CALSCALE:GREGORIAN'];
+  const ics = s => String(s||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const next = iso => { const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+1); return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`; };
+  list.forEach(e => L.push('BEGIN:VEVENT',`UID:${e.id}@stagedive`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}`,
+    `DTSTART;VALUE=DATE:${e.isoStart.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${next(e.isoEnd)}`,`SUMMARY:${ics(e.title)}`,
+    `LOCATION:${ics([e.location,e.city].filter(Boolean).join(', '))}`,`DESCRIPTION:${ics((e.description||'')+(e.ticketUrl?'\n'+e.ticketUrl:''))}`,'END:VEVENT'));
+  L.push('END:VCALENDAR'); return L.join('\r\n');
+}
+function download(name, text){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text],{type:'text/calendar'})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function share(url, title){
+  try { if (navigator.share) { await navigator.share({title, url}); return; } } catch { return; }
+  try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch { prompt('Link kopieren:', url); }
+}
+
+/* ===== URL-Zustand (Filter teilbar) ===== */
+const FIELDS = {q:'q',t:'fType',g:'fGenre',s:'fState',c:'fCity',from:'fFrom',to:'fTo',sort:'sort'};
+function writeHash(){
+  const p = new URLSearchParams();
+  for (const [k,id] of Object.entries(FIELDS)) { const v = $(id).value; if (v && !(k==='sort'&&v==='date')) p.set(k,v); }
+  if (!$('fUpcoming').checked) p.set('all','1');
+  if (S.onlyFavs) p.set('fav','1'); if (S.view==='cal') p.set('view','cal');
+  const h = p.toString(); if (!$('detail').open) history.replaceState(null,'', h ? '#'+h : location.pathname + location.search);
+}
+function readHash(){
+  const p = new URLSearchParams(location.hash.slice(1));
+  for (const [k,id] of Object.entries(FIELDS)) if (p.has(k)) $(id).value = p.get(k);
+  $('fUpcoming').checked = !p.has('all'); S.onlyFavs = p.has('fav'); S.view = p.get('view')==='cal'?'cal':'list';
+  if (p.has('e')) openDetail(p.get('e'));
+}
+
+/* ===== Event melden → GitHub ===== */
+function fillAddForm(){
+  $('addGenre').innerHTML = GENRES.map(g=>`<option>${g}</option>`).join('');
+  $('addState').innerHTML = STATES.map(s=>`<option>${s}</option>`).join('');
+}
+function formEvent(){
+  const f = new FormData($('addForm')), g = k => (f.get(k)||'').toString().trim();
+  const e = { title:g('title'), category:g('category'), genres:[g('genre')], isoStart:g('isoStart'), isoEnd:g('isoEnd')||g('isoStart'),
+    city:g('city'), state:g('state'), location:g('location'), lineup:g('lineup').split(',').map(s=>s.trim()).filter(Boolean),
+    price:g('price'), ticketUrl:safeUrl(g('ticketUrl')), image:/^https:\/\//i.test(g('image'))?g('image'):'', description:g('description') };
+  const d = new Date(e.isoStart+'T12:00:00');
+  e.year = String(d.getFullYear()); e.months = [MON[d.getMonth()]]; e.dateDisplay = dateRange(e);
+  return e;
+}
+$('addForm').addEventListener('submit', async ev => {
+  ev.preventDefault(); if (!$('addForm').reportValidity()) return;
+  if ($('addForm').website.value) return; // Honeypot gegen Bots
+  const e = formEvent();
+  if (SB()) {
+    const btn = ev.submitter; if (btn) btn.disabled = true;
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/submissions`, { method:'POST', headers:{ ...sbHeaders(), Prefer:'return=minimal' }, body: JSON.stringify({ data: e }) });
+      if (!r.ok) throw 0;
+      $('addForm').reset(); $('addDlg').close();
+      toast('Danke! Dein Event wird geprüft und erscheint dann für alle.');
+    } catch { toast('Senden fehlgeschlagen – bitte später erneut versuchen'); }
+    if (btn) btn.disabled = false;
+    return;
+  }
+  if (GITHUB_REPO.startsWith('DEIN-NAME')) { toast('Noch kein Server eingerichtet – „Nur lokal speichern“ nutzen oder README lesen'); return; }
+  const body = 'Bitte nicht ändern – wird automatisch ausgewertet.\n\n```json\n' + JSON.stringify(e, null, 2) + '\n```\n';
+  window.open(`https://github.com/${GITHUB_REPO}/issues/new?labels=event-einreichung&title=${encodeURIComponent('Event: ' + e.title)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+  $('addDlg').close(); toast('GitHub geöffnet – dort auf „Submit new issue“ klicken');
+});
+$('addLocal').addEventListener('click', () => {
+  if (!$('addForm').reportValidity()) return;
+  const e = norm({ ...formEvent(), id:'lokal-'+Date.now() }, 'lokal');
+  S.local.unshift(e); save(LS_LOCAL, S.local); $('addForm').reset(); $('addDlg').close(); fillFilters(); render(); toast('Lokal gespeichert (nur in diesem Browser)');
+});
+$('addCancel').addEventListener('click', () => $('addDlg').close());
+
+/* ===== Ticketmaster (optional) ===== */
+async function loadLive(){
+  const b = $('liveBtn'); b.disabled = true; b.textContent = 'Lade …';
+  try {
+    const p = new URLSearchParams({ apikey:TM_KEY, countryCode:'DE', classificationName:'Music', size:'100', sort:'date,asc' });
+    const q = $('q').value.trim(); if (q.length>1) p.set('keyword', q);
+    const r = await fetch('https://app.ticketmaster.com/discovery/v2/events.json?' + p); if(!r.ok) throw 0;
+    const items = (await r.json())._embedded?.events || [];
+    const have = new Set(S.live.map(e=>e.id));
+    items.forEach(t => {
+      const v = t._embedded?.venues?.[0] || {}, d = t.dates?.start?.localDate; if(!d) return;
+      const id = 'tm-' + t.id; if (have.has(id)) return;
+      const price = t.priceRanges?.[0]?.min;
+      S.live.push(norm({ id, title:t.name, isoStart:d, category:'Konzert', city:v.city?.name||'', state:v.state?.name||'', location:v.name||'',
+        genres:[t.classifications?.[0]?.genre?.name].filter(g=>g&&g!=='Undefined'), lineup:(t._embedded?.attractions||[]).map(a=>a.name),
+        price: price ? `ab ${price.toFixed(2).replace('.',',')} €` : '', ticketUrl:t.url, image:(t.images||[]).filter(i=>i.url&&i.ratio==='16_9'&&i.width>=600).sort((a,b)=>a.width-b.width)[0]?.url, source:'ticketmaster' }, 'ticketmaster'));
+    });
+    fillFilters(); render(); toast(`${items.length} Termine von Ticketmaster geladen`);
+  } catch { toast('Ticketmaster nicht erreichbar'); }
+  b.disabled = false; b.textContent = '+ Ticketmaster';
+}
+
+
+/* ===== Tickets & Anreise (nur lokal) ===== */
+const LS_TK = 'sd_tickets';
+S.tickets = load(LS_TK, []); S.tab = 'events';
+const saveTk = () => save(LS_TK, S.tickets);
+const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('stagedive', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+async function fput(id, blob){ const d = await idb(); return new Promise((res, rej) => { const tx = d.transaction('files','readwrite'); tx.objectStore('files').put(blob, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+async function fget(id){ const d = await idb(); return new Promise((res, rej) => { const q = d.transaction('files').objectStore('files').get(id); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function fdel(id){ try { const d = await idb(); d.transaction('files','readwrite').objectStore('files').delete(id); } catch {} }
+
+const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+function fmtDT(v){ if (!v) return ''; const [d, t] = v.split('T'); const dt = new Date(d + 'T12:00:00'); return `${WD[dt.getDay()]} ${d.split('-').reverse().slice(0,2).join('.')}.${t ? ' · ' + t : ''}`; }
+const endOf = t => { const e = t.eventId && all().find(x => x.id === t.eventId); return (e && e.isoEnd) || t.isoDate; };
+function countdown(iso, end){
+  if (!iso) return ['', true];
+  if (iso < todayISO() && end && end >= todayISO()) return ['läuft gerade', false];
+  const n = Math.round((new Date(iso + 'T12:00:00') - new Date(todayISO() + 'T12:00:00')) / 864e5);
+  return n < 0 ? ['vorbei', true] : n === 0 ? ['heute!', false] : n === 1 ? ['morgen', false] : [`in ${n} Tagen`, false];
+}
+const mapsDir = (from, to) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(from)}&destination=${encodeURIComponent(to)}&travelmode=transit`;
+const MODE_ICON = { 'Bahn':'🚆', 'Auto':'🚗', 'Fernbus':'🚌', 'Flug':'✈️', 'Shuttle':'🚐', 'Zu Fuß / Rad':'🚲' };
+function legHTML(t, k, label, cls){
+  const L = t[k]; if (!L || !(L.dep || L.from || L.to)) return '';
+  const route = [L.from, L.to].filter(Boolean).join(' → ');
+  return `<div class="leg ${cls}"><span class="ic">${MODE_ICON[L.mode] || '🚆'}</span>
+    <b>${label}: ${esc(fmtDT(L.dep)) || 'Zeit offen'}${L.arr ? ' → ' + esc(fmtDT(L.arr).split(' · ').pop()) : ''}</b>
+    <small>${esc(route)}${L.mode ? ' · ' + esc(L.mode) : ''}${L.ref ? ' · ' + esc(L.ref) : ''}${L.from && L.to ? ` · <a href="${mapsDir(L.from, L.to)}" target="_blank" rel="noopener" style="color:var(--lime)">Route</a>` : ''}</small></div>`;
+}
+const travelHTML = t => legHTML(t, 'out', 'Hinfahrt', '') + legHTML(t, 'back', 'Rückfahrt', 'back');
+
+function renderTickets(){
+  const today = todayISO(), T = [...S.tickets].sort((a, b) => (a.isoDate || '').localeCompare(b.isoDate || ''));
+  const up = T.filter(t => (endOf(t) || '9999') >= today), past = T.filter(t => endOf(t) && endOf(t) < today).reverse();
+  const card = t => {
+    const [cd, isPast] = countdown(t.isoDate, endOf(t)), ev = t.eventId && all().find(e => e.id === t.eventId);
+    const chips = [t.type, t.holder, t.seat && 'Platz ' + t.seat, t.orderNo && 'Nr. ' + t.orderNo, t.price].filter(Boolean).map(c => `<span class="tag">${esc(c)}</span>`).join('');
+    const files = (t.files || []).map(f => `<button class="filebtn" data-tk-file="${esc(t.id)}|${esc(f.id)}">${f.type === 'application/pdf' ? '📄' : '🖼️'} ${esc(f.name.slice(0, 22))}</button>`).join('');
+    const tr = travelHTML(t);
+    return `<article class="tk"><div class="top"><div class="row1"><h3>${ev ? `<button data-open="${esc(ev.id)}">${esc(t.title)}</button>` : esc(t.title)}</h3><span class="cd ${isPast ? 'past' : ''}">${cd}</span></div>
+      <div class="meta">${esc(fmt(t.isoDate))}${t.doors ? ' · ' + esc(t.doors) : ''}</div>
+      <div class="meta">${esc([t.city, t.venue].filter(Boolean).join(' · '))}</div>
+      ${chips ? `<div class="tags">${chips}</div>` : ''}${files ? `<div class="acts-l" style="margin-top:6px">${files}</div>` : ''}</div>
+      <div class="perf"></div>
+      <div class="bot">${tr || '<span class="meta">Noch keine Anreise eingetragen.</span>'}${t.note ? `<div class="meta">📝 ${esc(t.note)}</div>` : ''}
+        <div class="acts-l"><button class="btn small" data-tk-edit="${esc(t.id)}">Bearbeiten</button><button class="btn small" data-tk-ics="${esc(t.id)}">In Kalender</button><button class="btn small" data-tk-del="${esc(t.id)}">Löschen</button></div></div></article>`;
+  };
+  $('tickets').innerHTML = `<div class="tkhead"><h2>Meine Tickets</h2><div class="acts-l"><button class="btn primary" data-tk-new="1">+ Ticket anlegen</button><button class="btn small" data-tk-export="1">Sicherung</button><label class="btn small" style="cursor:pointer">Import<input type="file" accept="application/json" id="tkImport" hidden></label></div></div>
+    ${!T.length ? '<div class="nores"><h3>Noch keine Tickets</h3><p class="meta" style="margin:0">Lege Tickets mit QR-Code, Anreise und Rückfahrt an – alles an einem Ort, auch offline.</p><button class="btn primary" data-tk-new="1">+ Erstes Ticket anlegen</button></div>' : ''}
+    ${up.length ? `<div class="tklist">${up.map(card).join('')}</div>` : ''}
+    ${past.length ? `<h3 style="margin:28px 0 12px;font:700 18px var(--serif);color:var(--muted)">Vergangene Events</h3><div class="tklist" style="opacity:.7">${past.map(card).join('')}</div>` : ''}`;
+  $('tkCount').textContent = S.tickets.length;
+}
+function setTab(tab){
+  if (tab === 'add') return $('addDlg').showModal();
+  if (tab === 'fav'){ S.tab = 'events'; S.onlyFavs = !S.onlyFavs; }
+  else S.tab = tab;
+  applyTab(); render(); window.scrollTo({ top: 0 });
+}
+function applyTab(){
+  const tk = S.tab === 'tickets';
+  document.querySelectorAll('.evpane').forEach(el => el.hidden = tk);
+  $('tickets').hidden = !tk;
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === (tk ? 'tickets' : S.onlyFavs ? 'fav' : 'events')));
+  $('tabTickets').setAttribute('aria-pressed', tk);
+  if (tk) renderTickets();
+}
+
+/* Formular */
+let tkEditing = null, tkKeep = [];
+function openTicket(t){
+  const f = $('tkForm'); f.reset(); tkEditing = t && t.id ? t : null; tkKeep = tkEditing ? [...(tkEditing.files || [])] : [];
+  $('tkTitle').textContent = tkEditing ? 'Ticket bearbeiten' : 'Ticket & Anreise anlegen';
+  const evs = all().slice().sort((a, b) => a.isoStart.localeCompare(b.isoStart));
+  $('tkEvent').innerHTML = '<option value="">Eigenes Event / nicht in der Liste</option>' + evs.map(e => `<option value="${esc(e.id)}">${esc(e.title)} (${esc(fmt(e.isoStart))})</option>`).join('');
+  const set = (n, v) => { if (f.elements[n] && v != null) f.elements[n].value = v; };
+  const src = t || {};
+  if (src.eventId && !tkEditing){ const e = all().find(x => x.id === src.eventId); if (e) Object.assign(src, { title: e.title, isoDate: e.isoStart, city: e.city, venue: e.location, price: e.price }); }
+  ['eventId','title','isoDate','doors','city','venue','type','holder','seat','orderNo','price','note'].forEach(n => set(n, src[n]));
+  ['out','back'].forEach(k => { const L = src[k] || {}; set(k+'Dep', L.dep); set(k+'Arr', L.arr); set(k+'From', L.from); set(k+'To', L.to); set(k+'Mode', L.mode); set(k+'Ref', L.ref); });
+  drawOldFiles(); $('tkDlg').showModal();
+}
+function drawOldFiles(){
+  $('tkOldFiles').innerHTML = tkKeep.map(x => `<span class="filebtn">${esc(x.name.slice(0, 24))} <button type="button" data-tk-rmfile="${esc(x.id)}" style="all:unset;cursor:pointer;color:var(--pink)" aria-label="Entfernen">✕</button></span>`).join('');
+}
+$('tkEvent').addEventListener('change', () => {
+  const e = all().find(x => x.id === $('tkEvent').value), f = $('tkForm'); if (!e) return;
+  f.title.value = e.title; f.isoDate.value = e.isoStart; f.city.value = e.city || ''; f.venue.value = e.location || ''; if (!f.price.value) f.price.value = e.price || '';
+  const place = (e.location || '').includes(e.city || '\u0000') ? e.location : [e.location, e.city].filter(Boolean).join(', ');
+  if (!f.outTo.value) f.outTo.value = place;
+  if (!f.backFrom.value) f.backFrom.value = place;
+});
+$('tkForm').addEventListener('submit', async ev => {
+  ev.preventDefault(); const f = $('tkForm'); if (!f.reportValidity()) return;
+  const g = n => (f.elements[n].value || '').trim(), id = tkEditing ? tkEditing.id : 'tk-' + Date.now();
+  const leg = k => ({ dep: g(k+'Dep'), arr: g(k+'Arr'), from: g(k+'From'), to: g(k+'To'), mode: g(k+'Mode'), ref: g(k+'Ref') });
+  const removed = tkEditing ? (tkEditing.files || []).filter(x => !tkKeep.some(k => k.id === x.id)) : [];
+  removed.forEach(x => fdel(x.id));
+  const files = [...tkKeep];
+  for (const file of f.files.files){
+    if (file.size > 15 * 1024 * 1024){ toast(`${file.name} ist größer als 15 MB`); continue; }
+    const fid = 'f-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    try { await fput(fid, file); files.push({ id: fid, name: file.name, type: file.type }); } catch { toast('Datei konnte nicht gespeichert werden'); }
+  }
+  const t = { id, eventId: g('eventId'), title: g('title'), isoDate: g('isoDate'), doors: g('doors'), city: g('city'), venue: g('venue'), type: g('type'), holder: g('holder'), seat: g('seat'), orderNo: g('orderNo'), price: g('price'), note: g('note'), out: leg('out'), back: leg('back'), files };
+  const i = S.tickets.findIndex(x => x.id === id); i >= 0 ? S.tickets[i] = t : S.tickets.push(t);
+  saveTk(); $('tkDlg').close(); toast('Ticket gespeichert');
+  if (S.tab === 'tickets') renderTickets(); else { $('tkCount').textContent = S.tickets.length; render(); }
+});
+$('tkCancel').onclick = () => $('tkDlg').close();
+
+async function openFile(tid, fid){
+  const t = S.tickets.find(x => x.id === tid), m = t && (t.files || []).find(x => x.id === fid); if (!m) return;
+  try {
+    const blob = await fget(fid); if (!blob) return toast('Datei nicht mehr vorhanden');
+    const url = URL.createObjectURL(blob);
+    $('fileName').textContent = m.name; $('fileOpen').href = url;
+    $('fileBody').innerHTML = m.type === 'application/pdf' ? `<iframe src="${url}" title="${esc(m.name)}"></iframe>` : `<img src="${url}" alt="${esc(m.name)}">`;
+    $('fileDlg').dataset.url = url; $('fileDlg').showModal();
+  } catch { toast('Datei konnte nicht geöffnet werden'); }
+}
+$('fileDlg').addEventListener('close', () => { URL.revokeObjectURL($('fileDlg').dataset.url || ''); $('fileBody').innerHTML = ''; });
+
+function ticketIcs(t){
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stagedive//DE','CALSCALE:GREGORIAN'];
+  const e2 = s => String(s || '').replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+  const loc = v => v.replace(/[-:]/g, '') + (v.length === 16 ? '00' : '');
+  const addH = v => { const d = new Date(v); d.setHours(d.getHours() + 1); return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`; };
+  if (t.isoDate){ const d = new Date(t.isoDate + 'T12:00:00'); d.setDate(d.getDate() + 1);
+    L.push('BEGIN:VEVENT', `UID:${t.id}@stagedive`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${t.isoDate.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`,
+      `SUMMARY:🎫 ${e2(t.title)}`, `LOCATION:${e2([t.venue, t.city].filter(Boolean).join(', '))}`, `DESCRIPTION:${e2([t.type, t.seat && 'Platz ' + t.seat, t.orderNo && 'Nr. ' + t.orderNo, t.doors].filter(Boolean).join(' · '))}`, 'END:VEVENT'); }
+  [['out', 'Hinfahrt'], ['back', 'Rückfahrt']].forEach(([k, name]) => { const x = t[k]; if (!x || !x.dep) return;
+    L.push('BEGIN:VEVENT', `UID:${t.id}-${k}@stagedive`, `DTSTAMP:${stamp}`, `DTSTART:${loc(x.dep)}`, `DTEND:${x.arr ? loc(x.arr) : addH(x.dep)}`,
+      `SUMMARY:${e2(name + ': ' + t.title)}`, `LOCATION:${e2(x.from)}`, `DESCRIPTION:${e2([x.from && x.to && x.from + ' → ' + x.to, x.mode, x.ref].filter(Boolean).join(' · '))}`, 'END:VEVENT'); });
+  L.push('END:VCALENDAR'); return L.join('\r\n');
+}
+function exportTickets(){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S.tickets, null, 2)], { type: 'application/json' })); a.download = 'stagedive-tickets.json'; a.click(); toast('Sicherung gespeichert (ohne Dateien)');
+}
+document.addEventListener('change', async ev => {
+  if (ev.target.id !== 'tkImport') return;
+  try { const arr = JSON.parse(await ev.target.files[0].text()); if (!Array.isArray(arr)) throw 0;
+    const have = new Set(S.tickets.map(t => t.id)); arr.filter(t => t && t.id && t.title && !have.has(t.id)).forEach(t => S.tickets.push({ ...t, files: [] }));
+    saveTk(); renderTickets(); toast('Importiert'); } catch { toast('Datei ungültig'); }
+});
+function ticketsFor(eid){ return S.tickets.filter(t => t.eventId === eid); }
+function ticketBoxHTML(e){
+  const ts = ticketsFor(e.id);
+  if (!ts.length) return `<button class="btn" data-tk-new="${esc(e.id)}">🎫 Ticket & Anreise anlegen</button>`;
+  return ts.map(t => `<div class="tkbox"><h4>🎫 Dein Ticket${t.type ? ' · ' + esc(t.type) : ''}</h4>${travelHTML(t) || '<span class="meta">Noch keine Anreise eingetragen.</span>'}
+    <div class="acts-l">${(t.files || []).map(f => `<button class="filebtn" data-tk-file="${esc(t.id)}|${esc(f.id)}">${f.type === 'application/pdf' ? '📄' : '🖼️'} ${esc(f.name.slice(0, 20))}</button>`).join('')}<button class="btn small" data-tk-edit="${esc(t.id)}">Bearbeiten</button></div></div>`).join('');
+}
+
+/* ===== Events binden ===== */
+let tt; function toast(m){ document.querySelectorAll('.toast').forEach(n=>n.remove()); const n = document.createElement('div'); n.className='toast'; n.textContent=m; document.body.append(n); clearTimeout(tt); tt=setTimeout(()=>n.remove(),3500); }
+document.addEventListener('click', ev => { if (!ev.target.closest('.sbox')) $('sugg').hidden = true;
+  const t = ev.target.closest('[data-open],[data-fav],[data-ics],[data-share],[data-cal],[data-close],[data-pick],[data-live],[data-addq],[data-sg],[data-tab],[data-tk-new],[data-tk-edit],[data-tk-del],[data-tk-ics],[data-tk-file],[data-tk-export],[data-tk-rmfile],[data-fileclose]'); if (!t) return;
+  const d = t.dataset;
+  if (d.tab) setTab(d.tab);
+  else if (d.fileclose !== undefined) $('fileDlg').close();
+  else if (d.tkNew !== undefined) { if ($('detail').open) $('detail').close(); openTicket(d.tkNew && d.tkNew !== '1' ? { eventId: d.tkNew } : null); }
+  else if (d.tkEdit) { if ($('detail').open) $('detail').close(); openTicket(S.tickets.find(x => x.id === d.tkEdit)); }
+  else if (d.tkDel) { if (confirm('Ticket wirklich löschen?')) { const x = S.tickets.find(y => y.id === d.tkDel); (x.files || []).forEach(f => fdel(f.id)); S.tickets = S.tickets.filter(y => y.id !== d.tkDel); saveTk(); renderTickets(); } }
+  else if (d.tkIcs) { const x = S.tickets.find(y => y.id === d.tkIcs); download(x.title.replace(/\W+/g, '-') + '-tickets.ics', ticketIcs(x)); }
+  else if (d.tkFile) { const [a, b] = d.tkFile.split('|'); openFile(a, b); }
+  else if (d.tkExport !== undefined) exportTickets();
+  else if (d.tkRmfile) { tkKeep = tkKeep.filter(x => x.id !== d.tkRmfile); drawOldFiles(); }
+  else if (d.sg) pickSuggestion(t);
+  else if (d.pick) { if ($('detail').open) $('detail').close(); $('q').value = d.pick; S.calMonth = null; render(); renderChips(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else if (d.live) loadLive();
+  else if (d.addq) { $('addForm').title.value = $('q').value; $('addDlg').showModal(); }
+  else if (d.open) openDetail(d.open);
+  else if (d.fav) toggleFav(d.fav);
+  else if (d.ics) { const e = all().find(x=>x.id===d.ics); download(e.title.replace(/\W+/g,'-')+'.ics', icsText([e])); }
+  else if (d.share) { const e = all().find(x=>x.id===d.share); share(location.origin + location.pathname + '#e=' + encodeURIComponent(d.share), e.title); }
+  else if (d.cal) { let [y,m] = S.calMonth; m += +d.cal; if(m<0){m=11;y--} if(m>11){m=0;y++} S.calMonth=[y,m]; render(); }
+  else if (d.close) $('detail').close();
+});
+$('detail').addEventListener('close', () => { history.replaceState(null,'',location.pathname+location.search); writeHash(); });
+$('detail').addEventListener('click', ev => { if (ev.target === $('detail')) $('detail').close(); });
+['q','fType','fGenre','fState','fCity','fFrom','fTo','fUpcoming','sort'].forEach(id => $(id).addEventListener('input', () => { S.calMonth=null; render(); if (id==='q') { showSuggestions(); renderChips(); } }));
+$('q').addEventListener('focus', showSuggestions);
+$('q').addEventListener('keydown', ev => {
+  const items = [...$('sugg').querySelectorAll('.sg')];
+  if (ev.key === 'Escape') { $('sugg').hidden = true; return; }
+  if (!items.length || $('sugg').hidden) return;
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); sgIdx = (sgIdx + (ev.key==='ArrowDown'?1:-1) + items.length) % items.length; items.forEach((b,i)=>b.classList.toggle('on', i===sgIdx)); items[sgIdx].scrollIntoView({block:'nearest'}); }
+  else if (ev.key === 'Enter' && sgIdx >= 0) { ev.preventDefault(); pickSuggestion(items[sgIdx]); }
+});
+$('favToggle').onclick = () => { S.onlyFavs = !S.onlyFavs; S.tab = 'events'; applyTab(); render(); };
+$('tabTickets').onclick = () => setTab(S.tab === 'tickets' ? 'events' : 'tickets');
+$('viewList').onclick = () => { S.view='list'; render(); };
+$('viewCal').onclick = () => { S.view='cal'; S.calMonth=null; render(); };
+$('resetBtn').onclick = () => { ['q','fType','fGenre','fState','fCity','fFrom','fTo'].forEach(id=>$(id).value=''); $('fUpcoming').checked=true; $('sort').value='date'; S.onlyFavs=false; S.calMonth=null; render(); renderChips(); };
+$('shareBtn').onclick = () => share(location.href, 'Stagedive');
+$('icsAllBtn').onclick = () => { const r = S.onlyFavs||true ? filtered() : []; if(!r.length) return toast('Keine Events'); download('stagedive.ics', icsText(r)); };
+$('liveBtn').onclick = loadLive;
+$('addBtn').onclick = () => $('addDlg').showModal();
+applyTab();
+window.addEventListener('hashchange', () => { readHash(); render(); });
+
+fillAddForm();
+if (!SB()) $('addNote').textContent = GITHUB_REPO.startsWith('DEIN-NAME') ? 'Hinweis: Der gemeinsame Speicher ist noch nicht eingerichtet (siehe README). Bis dahin wird nur lokal gespeichert.' : 'Wird als GitHub-Issue eingereicht (GitHub-Account nötig). Nach Freigabe für alle sichtbar.';
+if (!GITHUB_REPO.startsWith('DEIN-NAME')) $('repoLink').innerHTML = `· <a href="https://github.com/${esc(GITHUB_REPO)}" target="_blank" rel="noopener">Repository</a>`;
+loadEvents();
+</script>
+</body>
+</html>
